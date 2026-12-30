@@ -1,0 +1,3 @@
+﻿COMMAND: g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -static -static-libgcc -static-libstdc++ -I src tests/bot.cpp src/rift_core.cpp -o bin/rift_bot.exe
+(no compiler diagnostics)
+EXIT: 0

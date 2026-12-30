@@ -1,0 +1,13 @@
+﻿RIFTWATCH rule-kernel prototype - environment and verification record
+Date: 2026-12-30 08:41:51 +08:00
+OS: Microsoft Windows 11 家庭版 中文版 10.0.26300 64 位
+Compiler: g++.exe (x86_64-posix-seh-rev0, Built by MinGW-W64 project) 8.1.0
+Compile flags: -std=c++17 -O2 -Wall -Wextra -Wpedantic -static -static-libgcc -static-libstdc++
+Build mode: Windows x64 native executables, statically linked C++ runtime
+rift_tests.exe DLL dependencies: DLL Name: KERNEL32.dll; DLL Name: msvcrt.dll
+rift_bot.exe DLL dependencies: DLL Name: KERNEL32.dll; DLL Name: msvcrt.dll
+Unreal Engine: NOT installed on the authoring machine; no Unreal compile, PIE or package was attempted.
+Scope: rule kernel only (src/, tests/); the Unreal project, starter, packaged build and Agent rubric are post-award work.
+Test results: 377 checks passed, 0 failed, 20 groups; scripted 20-wave run WON with lives=20, kills=414, leaks=0.
+Determinism: no RNG, no clock reads, no floating point, fixed 20 Hz integer simulation.
+Network: not required to build or run the native tests.

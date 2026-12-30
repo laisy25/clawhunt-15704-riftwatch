@@ -1,0 +1,9 @@
+# Local build intermediates; the tracked deliverables are src/, tests/ and bin/*.exe.
+*.o
+*.obj
+*.pdb
+*.ilk
+.vs/
+Intermediate/
+Saved/
+DerivedDataCache/
