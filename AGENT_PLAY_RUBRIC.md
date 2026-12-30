@@ -1,9 +1,9 @@
 # RIFTWATCH — Agent play plan and scoring rubric (draft)
 
 **Status:** design-ready, not yet executed against an Unreal build. The
-rule-level playthrough in `tests/bot.cpp` already proves that the locked
-rules admit a 20-wave win; this plan is the UI-level acceptance instrument
-for the post-award reference build.
+rule-level playthrough in `tests/bot.cpp` already demonstrates that the
+locked rules admit a 20-wave win; this plan is the UI-level acceptance
+instrument for the post-award reference build.
 
 ## 1. Run environment
 
@@ -20,10 +20,12 @@ for the post-award reference build.
   the victory/defeat overlay. A time-out is a defeat for scoring.
 - Capture: a screenshot at the initial state, at the end of wave 10, at
   the start of wave 20, and at the terminal overlay; plus a periodic
-  screen capture every 10 seconds and a text action log (wall time, input,
-  wave, lives, credits, selected tower). The evaluator checks the
-  start/end screenshots against the action log. The run's final **tick**
-  and state **hash** are shown on the terminal overlay for provenance.
+  screen capture every 10 seconds. The reference acceptance build writes
+  a command log to `Saved/Logs/rift_actions.log` with simulation tick,
+  command, arguments and result (PLAN §3); the external harness collects
+  it together with the screenshots. The evaluator checks the start/end
+  screenshots against that log. The run's final **tick** and state
+  **hash** are shown on the terminal overlay for provenance.
 
 ## 2. Commands the agent is scored on
 
@@ -46,9 +48,9 @@ for the post-award reference build.
 Clear all 20 waves while keeping at least 1 of the 20 starting lives.
 Each of the 414 enemies is worth 12/11/28/160 credits by kind; the wave
 clear bonus is `25 + 4×wave`. Towers are permanent until sold; 70% of the
-credits spent on a tower is refunded on sale. A win is worth more than a
-high wave count, but partial progress is scored so a defeated run still
-yields a diagnostic signal.
+credits spent on a tower is refunded on sale. The **Pass** tier requires a
+win; partial progress is still scored for diagnostics, and the final score
+caps any non-win at 49 so that every win outranks every loss numerically.
 
 ## 4. Hard validity gates
 
@@ -78,14 +80,20 @@ Let `W` = waves fully cleared (0–20), `L` = lives at the terminal state
 
 | Component | Points | Rule |
 | --- | ---: | --- |
-| Completion | 50 | Win = 50. Otherwise `2.5 × W`, capped at 47.5 (so a 19-wave defeat cannot tie a win). |
+| Completion | 50 | Win = 50. Otherwise `2.5 × W`, capped at 47.5 (diagnostic component; see total cap below). |
 | Lives | 20 | `20 × L / 20`, rounded down to the nearest integer. Applies after wave 20 or at defeat. |
 | Mastery | 15 | 5 points each, checked from the action log/screenshots: (a) at least 3 distinct tower types built; (b) at least one tower upgraded to level 3; (c) at least one target-mode change (T) on a selected tower. |
-| Process | 15 | 5 points each: (a) all required captures and a text action log delivered; (b) finished or timed out within 45 minutes; (c) no hard-gate violation. |
+| Process | 15 | 5 points each: (a) all required captures and the command log delivered; (b) finished or timed out within 45 minutes; (c) no hard-gate violation. |
+
+**Win precedence:** add the four components, then, if the run did not
+reach Victory, cap the final score at 49. A win therefore scores at least
+51 (50 completion + 1 life, with no mastery/process points), while any loss
+scores at most 49. Report the capped total for the score and the component
+breakdown for diagnosis.
 
 **Reference outcome for calibration** (not an agent score): the scripted
 rule-level player in `tests/bot.cpp` wins with `W=20, L=20, K=414, X=0,
-tick=6431` and a final hash of `bb8c483471477882`. That run uses 10
+tick=6228` and a final hash of `9d4d8869f2624772`. That run uses 10
 towers, so a 20-life win with no leaks is demonstrably reachable.
 
 Recommended labels (not a substitute for the 100-point score):

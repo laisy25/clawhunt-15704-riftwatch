@@ -61,24 +61,43 @@ from level 1→2 and 2→3.
 
 - Physical damage is `max(1, raw − armor)`; Arc is the only armor-ignoring
   tower. Frost's slow is applied only to enemies still alive after its
-  damage pulse.
+  damage pulse. Bounty is credited and kills are counted at the instant the
+  killing damage is applied.
 - A new slow replaces the current percentage only if it is at least as
   strong; the remaining duration is refreshed to the longer value. The
   current slow percentage is used for the whole movement tick, and the
   duration is decremented after movement. A slow that reaches 0 is cleared.
+  Effective speed is `max(1, baseSpeed × (100 − slowPct) / 100)` with
+  integer truncation; Boss resistance is already folded into `slowPct`.
 - A Frost tower pulses only when at least one living enemy is in range. A
   tower's cooldown starts at 0; it fires on the first tick a valid target
   exists, then after its interval. Once fired, the cooldown runs down to 0
   even if no target remains; a ready tower simply waits and does not spend
-  another cooldown while idle.
+  another cooldown while idle. Cooldowns advance only on Wave steps; nothing
+  advances during the Build/intermission phase.
+- A tower's range includes the boundary (`distance² ≤ range²`). Target
+  modes (Ballista, Mortar, Arc): **First** = greatest path progress;
+  **Strongest** = greatest current HP; **Nearest** = smallest squared
+  distance to the tower. Ties use greater path progress, then lower enemy
+  id. The mode defaults to First and cycles First → Strongest → Nearest.
+- Arc's first target is chosen by the mode above. Each jump then selects
+  the **nearest still-alive, not-yet-hit** enemy within jump range of the
+  previous struck enemy; ties use greater path progress, then lower enemy
+  id. Jumps can leave the tower's normal range. Dead enemies are skipped.
+  Jumps are still resolved if the primary target dies to the primary hit.
+  The primary hit is 100% of listed damage, the first jump 60% and the
+  second jump 35%, with integer truncation; all Arc damage ignores armor.
 - Ballista bolts are homing with a 3-update-tick timer. Mortar shells are
   fixed at the target's position at launch and resolve after 14 update
   ticks. If a Ballista target dies before impact the bolt is removed with
   no damage. Mortar shells still explode at their recorded position.
-- Target modes (Ballista, Mortar, Arc): **First** = greatest path progress;
-  **Strongest** = greatest current HP; **Nearest** = smallest squared
-  distance to the tower. Ties use greater path progress, then lower enemy
-  id. The mode defaults to First and cycles First → Strongest → Nearest.
+  Projectiles keep the damage, splash radius and source tower that were
+  current when they were launched; upgrading or selling the tower does not
+  change or cancel an in-flight projectile.
+- Upgrading a tower preserves its id, level-independent target mode, and
+  its current cooldown (it does not reset the timer). The new damage, range
+  and interval apply to shots fired after the upgrade. Selling removes the
+  tower immediately but not its in-flight projectiles.
 
 ## 4. Enemies
 
@@ -93,6 +112,8 @@ Slow resistance multiplies the slow percentage, not its duration: a 30%
 slow on a Boss is 15%. Enemies have no collision with each other, so
 leaking and targeting remain deterministic. An enemy that reaches path
 distance 29 000 is removed and its leak value is subtracted from lives.
+The `radius` column is presentation metadata only; it is not used by any
+rule, collision, range or targeting decision.
 
 ## 5. Wave table
 
@@ -151,15 +172,23 @@ One `step()` while phase is Wave does exactly this, in order:
 Win: complete wave 20 with at least 1 life. Loss: lives reach 0. Commands
 after Victory/Defeat return `game_over`; the app restarts with `Game()` or
 `Game::reset()`. Losing all lives ends the run immediately even if enemies
-from the same wave are still on the path.
+from the same wave are still on the path. `step()` is a no-op outside Wave
+phase, so cooldowns, projectiles and enemy positions never advance during
+Build/intermission. Build, upgrade, sell and target-cycle commands are
+accepted in both Build and Wave phases; `startWave` is accepted only in
+Build. At the start of each step `waveTick` increases by 1 and every queued
+spawn with `tick ≤ waveTick` is created; thus a delay-0 spawn arrives on the
+first step and a delay-N spawn arrives when `waveTick` reaches N.
 
 ## 7. Player commands and final Unreal controls
 
 The rule kernel exposes `buildTower`, `upgradeTower`, `sellTower`,
 `cycleTarget`, `startWave` and `step`. Refusal reasons are static strings:
-`game_over`, `invalid_cell`, `path_cell`, `occupied`,
+`game_over`, `invalid_kind`, `invalid_cell`, `path_cell`, `occupied`,
 `insufficient_funds`, `no_tower`, `max_level`, `wrong_phase`,
-`all_waves_done`.
+`all_waves_done`. `buildTower` checks the phase, then the kind, then the
+cell, then occupancy, then funds; refused commands never change state or
+credits.
 
 The final Unreal layer (not part of this bid-stage repository) uses:
 

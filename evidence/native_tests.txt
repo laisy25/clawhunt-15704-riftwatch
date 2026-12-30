@@ -1,4 +1,4 @@
-﻿RIFTWATCH core checks (build Dec 30 2026 08:41:37)
+﻿RIFTWATCH core checks (build Dec 30 2026 08:52:59)
 TEST 01 map, path geometry and buildable cells
 TEST 02 initial state, reset and default tower modes
 TEST 03 wave table totals, bosses and bonus sum
@@ -12,7 +12,7 @@ TEST 10 physical armor table and minimum damage
 TEST 11 mortar delayed splash with the intended footprint
 TEST 12 frost pulse, slow duration and boss slow resistance
 TEST 13 arc chain, falloff and armor-ignoring damage
-TEST 14 tower cooldown cadence and projectile cleanup
+TEST 14 tower cooldown cadence, upgrade preservation and projectile lock
 TEST 15 leaks, defeat and command lock after game over
 TEST 16 wave 1 is clearable by three ballistas with expected economy
 TEST 17 start-wave guards and victory state
@@ -20,6 +20,6 @@ TEST 18 all 20 waves flow without towers; total leaks and bonuses
 TEST 19 wave 20 victory, leak cost and final bonus
 TEST 20 state hash reproducibility, divergence and reset
 
-RESULT: 377 passed, 0 failed, 377 total
+RESULT: 389 passed, 0 failed, 389 total
 GROUPS: 20
 EXIT: 0

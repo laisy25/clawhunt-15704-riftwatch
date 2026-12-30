@@ -1,8 +1,9 @@
 # Delivery plan — from this prototype to the complete Unreal task package
 
 This repository is the **bid-stage rule-kernel verification slice** for a
-complete Unreal tower-defense task package. It proves the rules, economy,
-wave flow and a full 20-wave win with native executable checks. It is not
+complete Unreal tower-defense task package. It exercises and regression-checks
+the rules, economy, wave flow and a full 20-wave win with native executable
+checks. It is not
 the final Unreal project and makes no claim of Unreal compilation, PIE or
 packaging.
 
@@ -15,7 +16,7 @@ reference/            complete UE 5.4 C++ project implementing RULES.md
 runtime/              exact UE/VS/SDK requirements and build/package scripts
 acceptance/           acceptance matrix + executable tests + Agent play rubric
 docs/                 design log, AI trace, asset/source register, playtest
-licenses/             MIT, CC BY 4.0, engine-content notice
+licenses/             MIT, CC BY 4.0, GCC runtime texts, engine-content notice
 evidence/             native test logs, UE build/PIE logs, hashes, screenshots
 ```
 
@@ -35,6 +36,17 @@ data, credentials or client-confidential material.
 - **Runtime:** no external services, accounts or network access; engine
   content is covered by the buyer's own Epic licence. The engine itself is
   not redistributed.
+- **Authoring environment today:** Windows 11 x64, MinGW-w64 g++ 8.1.0,
+  no Unreal Engine installation. The 389-check rule kernel is verified
+  here; the UE layer is not.
+- **Provisioning gate (external dependency):** the post-award UE build
+  needs a licensed UE 5.4.4 + VS2022 Windows machine. Preferred path is to
+  install UE 5.4.4 on a team/purchaser-provided build machine under the
+  owner's Epic account; if that is not available, the buyer must provide a
+  preinstalled UE 5.4.4 environment (or remote build runner). Without such
+  an environment no UE compile, PIE, package or screenshot can be produced,
+  and the delivery will say so rather than invent a log. This is the
+  single largest delivery risk and is called out in the bid.
 
 ## 3. Unreal layer architecture
 
@@ -51,7 +63,9 @@ input and schedules ticks:
   Uses engine key polling; no input asset is required.
 - `ARiftHUD` — `AHUD::DrawText/DrawRect` using the engine's default font for
   wave, lives, credits, kills/leaks, wave preview, build hints, selected
-  tower card, target mode, sell value and win/lose overlay. No UMG assets.
+  tower card, target mode, sell value and win/lose overlay. The terminal
+  overlay additionally shows final wave, final tick and the 64-bit state
+  hash for the Agent-play provenance check. No UMG assets.
 - `ARiftViewActor` — spawns the 16×10 board, fixed path, hover/validity
   highlight, towers, enemies, shells/bolts and the fixed orthographic
   camera from engine primitive meshes (`/Engine/BasicShapes`). All colours
@@ -60,7 +74,14 @@ input and schedules ticks:
 - `RiftAutoPlay` — optional command-line smoke path (`-AutoPlay`): replays
   the same deterministic build plan as `tests/bot.cpp` inside the UE
   process and writes a concise log. It is a convenience, not a substitute
-  for the native 377-check suite.
+  for the native 389-check suite.
+- **Acceptance instrumentation** (reference build only): every accepted
+  command is appended to `Saved/Logs/rift_actions.log` as a line with
+  simulation tick, command, arguments and result; the terminal HUD shows
+  final tick/hash. The external Agent-play harness captures the 1600×900
+  window every 10 seconds and at the four required checkpoints. The app
+  does not implement an in-game recorder and does not enable `-AutoPlay`
+  during a scored Agent run.
 
 The game is deliberately asset-free: a blank engine lighting setup,
 primitive silhouettes, labels, HUD bars and tower cards carry all
@@ -82,20 +103,26 @@ rule kernel and presenter against the same documented observable
 behaviour. The original requirement is the client-facing task text plus
 the locked rules; the starter contains no reference solution.
 
+**Agent-play acceptance (draft in `AGENT_PLAY_RUBRIC.md`)** — after the UE
+build exists, the rubric is exercised against the packaged reference
+build. It defines 45-minute runs, hard gates, 100-point scoring, capture
+points and terminal tick/hash provenance. The current document is a design
+draft; no UI-agent result is claimed yet.
+
 ## 5. Verification plan and acceptance mapping
 
 | Client acceptance criterion | Deliverable | How it is checked |
 | --- | --- | --- |
 | 1. Complete Unreal tower-defense task: original requirement, starter/assets, runtime, reference | `task/`, `starter/`, `runtime/`, `reference/` | Directory manifest; starter opens and compiles; reference opens, PIE runs; runtime document lists exact UE/VS/SDK versions |
 | 2. Reference project runs in the stated environment; playable and verifiable | `reference/`, packaged `RIFTWATCH-Win64.zip`, build log | Clean UE 5.4.4 Win64 Development/Shipping builds; PIE and packaged launch; all 20 waves cleared by `-AutoPlay`; screenshots and log captured |
-| 3. At least one acceptance material (two preferred) | `acceptance/rift_tests.exe`, source tests, Agent play rubric | 377-check native suite runs with 0 failures; scripted full run wins; Agent rubric has exact controls, goals, scoring and pass/fail gates |
+| 3. At least one acceptance material (two preferred) | `acceptance/rift_tests.exe`, source tests, Agent play rubric | 389-check native suite runs with 0 failures; scripted full run wins; Agent rubric has exact controls, goals, scoring and pass/fail gates |
 | 4. Each acceptance item ties to the original requirement with a clear pass condition | `acceptance/ACCEPTANCE_MATRIX.md`, `tests/tests.cpp` | Line-by-line matrix from RULES.md requirements to assertions/play checks; TM-01…TM-20 test groups; expected values documented |
 | 5. Source and license register | `SOURCE.md`, `LICENSE`, `LICENSE-DOCS.md`, `licenses/` | Register of every file and material; MIT code, CC BY 4.0 docs, Epic engine-content notice; no third-party assets |
 
 Verification is layered:
 
 1. **Native rule kernel:** `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic`
-   builds with zero warnings; 377 checks pass; the scripted 20-wave run
+   builds with zero warnings; 389 checks pass; the scripted 20-wave run
    wins 20/20 lives with 414 kills and 0 leaks.
 2. **UE compile and PIE:** clean editor target and Shipping package; a
    log marker is written after the 20-wave AutoPlay run.

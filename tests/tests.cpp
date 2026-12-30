@@ -90,9 +90,9 @@ int main() {
     pathPosition(3000, x, y);
     CHECK(x == 2500 && y == 4500);
     pathPosition(5000, x, y);
-    CHECK(x == 2500 && y == 1500);
+    CHECK(x == 2500 && y == 2500);
     pathPosition(10000, x, y);
-    CHECK(x == 7500 && y == 1500);
+    CHECK(x == 7500 && y == 2500);
     pathPosition(15000, x, y);
     CHECK(x == 7500 && y == 7500);
     pathPosition(19000, x, y);
@@ -111,6 +111,16 @@ int main() {
     CHECK(!isPathCell(-1, 4));
     CHECK(isPathCell(2, 2));
     CHECK(kCols == 16 && kRows == 10);
+
+    // Every sampled point that is inside the board must lie in a cell that
+    // the path mask marks as path. This catches a waypoint/sprite mismatch.
+    int offMask = 0;
+    for (int d = 0; d <= kPathLength; d += 50) {
+      pathPosition(d, x, y);
+      if (x < 0 || x >= kCols * kCell || y < 0 || y >= kRows * kCell) continue;
+      if (!isPathCell(x / kCell, y / kCell)) ++offMask;
+    }
+    CHECK(offMask == 0);
   }
 
   // ------------------------------------------------------ initial state
@@ -230,6 +240,11 @@ int main() {
     g.credits = 69;
     CHECK(!g.buildTower(4, 3, TowerKind::Ballista, &why));
     CHECK(reasonIs(why, "insufficient_funds"));
+    CHECK(g.credits == 69);
+    CHECK(g.towers.size() == 1);
+
+    CHECK(!g.buildTower(4, 3, static_cast<TowerKind>(99), &why));
+    CHECK(reasonIs(why, "invalid_kind"));
     CHECK(g.credits == 69);
     CHECK(g.towers.size() == 1);
 
@@ -512,7 +527,7 @@ int main() {
   }
 
   // ------------------------------------------------------------- cadence
-  beginTest("tower cooldown cadence and projectile cleanup");
+  beginTest("tower cooldown cadence, upgrade preservation and projectile lock");
   {
     Game g;
     addTower(g, 3, 1, TowerKind::Ballista);
@@ -520,7 +535,17 @@ int main() {
     const int boss = g.spawnEnemyForTest(EnemyKind::Boss, 7500);
     g.step();
     CHECK(g.towers[0].lastFireTick == 1);
+    CHECK(g.towers[0].cooldown == 11);
+    CHECK(g.projectiles.size() == 1);
+
+    // Upgrading preserves the cooldown and does not retroactively buff a bolt
+    // that is already in flight.
+    CHECK(g.upgradeTower(g.towers[0].id));
+    CHECK(g.towers[0].level == 2);
+    CHECK(g.towers[0].cooldown == 11);
     g.stepN(2);
+    CHECK(g.towers[0].lastFireTick == 1);
+    CHECK(g.towers[0].cooldown == 9);
     CHECK(g.enemies[0].hp == 2988);
     g.stepN(8);
     CHECK(g.towers[0].lastFireTick == 1);

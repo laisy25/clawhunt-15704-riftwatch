@@ -37,17 +37,21 @@ screenshots and any executed UI-agent result are post-award work.
 | Item | Source | Licence |
 | --- | --- | --- |
 | C++ rule kernel (`src/`) | Original, this order | MIT (`LICENSE`) |
-| Native tests and scripted player (`tests/`) | Original, this order | MIT (`LICENSE`) |
+| Native tests, scripted player and `tools/verify.ps1` | Original, this order | MIT (`LICENSE`) |
 | Map layout, numbers, rules, wave table | Original, this order | MIT / CC BY 4.0 |
-| README, RULES, PLAN, SOURCE, evidence text | Original, this order | CC BY 4.0 (`LICENSE-DOCS.md`) |
-| Windows executables in `bin/` | Built from the original source above with MinGW-w64 g++ 8.1.0 | MIT, with the compiler runtime statically linked |
-| MinGW-w64 g++ 8.1.0 (authoring tool only) | External compiler | Not redistributed as source; its own licence |
+| README, RULES, PLAN, AGENT_PLAY_RUBRIC, SOURCE, evidence text | Original, this order | CC BY 4.0 (`LICENSE-DOCS.md`) |
+| Windows executables in `bin/` | Built from the original source above with MinGW-w64 g++ 8.1.0 | Project code MIT; includes GCC runtime under GPLv3 + GCC Runtime Library Exception (`THIRD_PARTY_NOTICES.md`) |
+| MinGW-w64 g++ 8.1.0 runtime (`libgcc`, `libstdc++`) | External compiler runtime, statically linked into the two executables | GPLv3 with GCC Runtime Library Exception; texts in `licenses/`; runtime sources not redistributed |
+| MinGW-w64 g++ 8.1.0 (authoring tool) | External compiler | Not distributed here; its own licence |
 | Unreal Engine 5.4.4 (final package only) | Buyer's own UE installation | Not included or relicensed; Epic's EULA applies |
 
-No third-party art, meshes, textures, fonts, audio, code, datasets, map
-assets, real production data, personal data, credentials, cookies or API
-keys are included. The project does not use any third-party engine plugin.
-In the planned Unreal layer, only engine primitive meshes
+No third-party art, meshes, textures, fonts, audio, datasets, map assets,
+real production data, personal data, credentials, cookies or API keys are
+included. The only third-party code present is the GCC runtime statically
+linked into the two convenience executables (see
+`THIRD_PARTY_NOTICES.md` and `licenses/`); it is not used by the library
+logic at authoring time. The project does not use any third-party engine
+plugin. In the planned Unreal layer, only engine primitive meshes
 (`/Engine/BasicShapes`) and the engine's default font and material are
 used, under the buyer's own Epic licence; no engine content is
 redistributed as standalone files.
@@ -57,13 +61,17 @@ redistributed as standalone files.
 - `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -static
   -static-libgcc -static-libstdc++` builds the kernel and both
   executables with zero compiler diagnostics on the authoring machine.
-- `rift_tests.exe`: 20 named groups, **377 checks**, 377 passed / 0 failed.
+- `rift_tests.exe`: 20 named groups, **389 checks**, 389 passed / 0 failed.
   The suite covers the map, build restrictions, economy, upgrades/sell,
   targeting, damage, splash, slow, chain lightning, cooldowns, leaks,
   defeat/victory, a full 20-wave no-tower flow, the final wave and
-  deterministic hashing/reset.
+  deterministic hashing/reset. It was written alongside the kernel as a
+  regression suite, not as an independent third-party oracle; it is not
+  claimed to cover every possible implementation mistake. The observable
+  rules it encodes are written out independently in `RULES.md` so a solver
+  implementation can be cross-checked.
 - `rift_bot.exe`: a scripted rule-level player clears all 20 waves with
-  lives=20, kills=414, leaks=0 and ends at tick 6431 with a repeatable
+  lives=20, kills=414, leaks=0 and ends at tick 6228 with a repeatable
   state hash. The full transcript is in `evidence/native_bot.txt`.
 - `Game::hash()` is reproducible and `reset()` restores the exact initial
   state (test 20).
@@ -90,8 +98,11 @@ Code is MIT; documentation is CC BY 4.0. Both permit use, reproduction,
 modification, redistribution and AI model training/evaluation, provided
 the licence notice and attribution are kept. The buyer's requirement that
 the materials be usable for AI training/evaluation and may be modified is
-therefore met for the original material in this repository. Unreal Engine
-remains under Epic's terms and is not relicensed here.
+therefore met for the original material in this repository. The statically
+linked GCC runtime in the convenience executables is separately licensed
+under GPLv3 plus the GCC Runtime Library Exception; see
+`THIRD_PARTY_NOTICES.md`. Unreal Engine remains under Epic's terms and is
+not relicensed here.
 
 Suggested attribution: `RIFTWATCH rule-kernel prototype, 2026, MIT / CC BY 4.0`.
 

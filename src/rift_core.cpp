@@ -72,7 +72,7 @@ const WaveDef kWaves[kTotalWaves] = {
 };
 
 const int kWayX[8] = {-500, 2500, 2500, 7500, 7500, 11500, 11500, 16500};
-const int kWayY[8] = {4500, 4500, 1500, 1500, 7500, 7500, 2500, 2500};
+const int kWayY[8] = {4500, 4500, 2500, 2500, 7500, 7500, 2500, 2500};
 const int kCum[8] = {0, 3000, 5000, 10000, 15000, 19000, 24000, 29000};
 
 int axpy(int origin, int delta, int dist, int length) {
@@ -89,11 +89,15 @@ void hashU64(std::uint64_t& h, std::uint64_t value) {
 }  // namespace
 
 const TowerSpec& towerSpec(TowerKind kind) {
-  return kTowerSpecs[static_cast<int>(kind)];
+  const int k = static_cast<int>(kind);
+  if (k < 0 || k >= kTowerKindCount) return kTowerSpecs[0];
+  return kTowerSpecs[k];
 }
 
 const EnemySpec& enemySpec(EnemyKind kind) {
-  return kEnemySpecs[static_cast<int>(kind)];
+  const int k = static_cast<int>(kind);
+  if (k < 0 || k >= kEnemyKindCount) return kEnemySpecs[0];
+  return kEnemySpecs[k];
 }
 
 const WaveDef& waveDef(int wave) {
@@ -245,6 +249,8 @@ bool Game::buildTower(int x, int y, TowerKind kind, const char** reason) {
     return false;
   };
   if (phase == Phase::Victory || phase == Phase::Defeat) return fail("game_over");
+  const int kindIndex = static_cast<int>(kind);
+  if (kindIndex < 0 || kindIndex >= kTowerKindCount) return fail("invalid_kind");
   if (x < 0 || x >= kCols || y < 0 || y >= kRows) return fail("invalid_cell");
   if (isPathCell(x, y)) return fail("path_cell");
   if (cellOccupied(x, y)) return fail("occupied");
